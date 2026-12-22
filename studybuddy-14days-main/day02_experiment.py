@@ -1,37 +1,29 @@
 
-from studybuddy.llm import get_llm
-from langchain_core.messages import SystemMessage, HumanMessage
+from dotenv import load_dotenv
+from langchain_groq import ChatGroq
+import os
 
-question = "Explain Artificial Intelligence to a beginner."
+load_dotenv()
 
-prompts = {
-    "Patient Teacher": "You are a patient teacher. Explain AI in simple English with easy examples.",
-    "Strict Examiner": "You are a strict examiner. Explain AI formally and precisely.",
-    "Cricket Friend": "You are a friendly cricket fan. Explain AI using funny cricket examples."
-}
+llm = ChatGroq(
+    model="openai/gpt-oss-20b",
+    temperature=1
+)
 
-for name, prompt in prompts.items():
-    print("\n==========", name, "==========")
+question = "Explain what an LLM is in exactly 3 short lines."
 
-    llm = get_llm(temperature=0.7)
+system_messages = [
+    "You are a patient teacher. Explain everything in simple English.",
+    "You are a strict examiner. Explain accurately using formal language.",
+    "You are my friend. Explain everything using cricket examples."
+]
 
-    response = llm.invoke([
-        SystemMessage(content=prompt),
-        HumanMessage(content=question)
+for message in system_messages:
+    print("\nSYSTEM MESSAGE:", message)
+
+    reply = llm.invoke([
+        ("system", message),
+        ("human", question)
     ])
 
-    print(response.content)
-
-print("\n========== TEMPERATURE COMPARISON ==========")
-
-for temperature in [0, 1]:
-    print("\nTemperature:", temperature)
-
-    llm = get_llm(temperature=temperature)
-
-    response = llm.invoke([
-        SystemMessage(content=prompts["Cricket Friend"]),
-        HumanMessage(content=question)
-    ])
-
-    print(response.content)
+    print("AI RESPONSE:", reply.content)
