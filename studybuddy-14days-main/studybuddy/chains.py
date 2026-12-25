@@ -1,6 +1,7 @@
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.runnables import RunnablePassthrough
+from studybuddy.schemas import FlashcardSet, QuizSet
 
 from studybuddy.llm import get_llm
 
@@ -59,3 +60,38 @@ study_chain = (
     .assign(explanation=explain_chain)
     .assign(revision_points=revision_chain)
 )
+
+# Day 05: Flashcard generation
+flashcard_llm = get_llm(temperature=0.3).with_structured_output(
+    FlashcardSet
+)
+
+def make_flashcards(topic):
+    prompt = f"""
+    Create exactly five useful study flashcards about {topic}.
+    Each flashcard must have a clear question and a correct answer.
+    """
+    result = flashcard_llm.invoke(prompt)
+    return result
+
+
+# Day 05: Quiz generation
+quiz_llm = get_llm(temperature=0.3).with_structured_output(
+    QuizSet
+)
+
+def make_quiz(topic):
+    prompt = f"""
+    Create exactly three multiple-choice questions about {topic}.
+    Each question must have exactly four options.
+    Set correct_option_index to the zero-based index
+    of the correct answer (0, 1, 2 or 3).
+    """
+    result = quiz_llm.invoke(prompt)
+
+    # Validate correct answer indexes
+    for question in result.questions:
+        if not 0 <= question.correct_option_index <= 3:
+            raise ValueError("Invalid correct option index")
+
+    return result
