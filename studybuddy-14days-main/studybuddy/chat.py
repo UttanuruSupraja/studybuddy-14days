@@ -1,4 +1,5 @@
 
+
 from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
 from studybuddy.llm import get_llm
 
@@ -10,45 +11,35 @@ SYSTEM_MESSAGE = SystemMessage(
         "Be supportive and encourage learners. "
         "Explain concepts in simple language. "
         "At the end of every explanation, ask one "
-        "check-your-understanding question. "
-        "Remember information from the conversation history."
+        "check-your-understanding question."
     )
 )
 
 
 def chat(history, user_text):
-    """
-    Send a user message and return the AI reply
-    along with the updated conversation history.
-    """
+    """Send a message and return the reply and updated history."""
 
     messages = list(history)
 
-    # Add system message if it is missing
+    # Ensure system message is present
     if not messages or not isinstance(messages[0], SystemMessage):
         messages.insert(0, SYSTEM_MESSAGE)
 
-    # Add the new user message
+    # Add user message
     messages.append(HumanMessage(content=user_text))
 
-    # Get AI response
+    # Get response from Groq
     llm = get_llm()
     response = llm.invoke(messages)
 
-    # Update conversation history
+    # Add AI response
     messages.append(AIMessage(content=response.content))
 
     return response.content, messages
 
 
 def trim_history(history):
-    """
-    Keep the system message and only the last
-    four conversation messages.
-    """
-
-    if not history:
-        return [SYSTEM_MESSAGE]
+    """Keep system message and last four messages."""
 
     system_message = next(
         (msg for msg in history if isinstance(msg, SystemMessage)),
@@ -75,23 +66,42 @@ if __name__ == "__main__":
 
         user_text = input("You: ").strip()
 
+        # Exit chatbot
         if user_text.lower() == "exit":
             print("StudyBuddy: Happy learning! Goodbye!")
             break
 
-        if user_text.lower() == "trim":
+        # Trim conversation history
+        elif user_text.lower() == "trim":
+
             history = trim_history(history)
+
             print("\nHistory trimmed successfully!")
-            print("System message + last four messages retained.\n")
+            print("System message + last four messages retained.")
+
+            print("\nRemaining conversation:")
+
+            for message in history:
+                print(
+                    type(message).__name__,
+                    ":",
+                    message.content
+                )
+
+            print("\nChat continues!\n")
             continue
 
-        if not user_text:
+        # Ignore empty input
+        elif not user_text:
             continue
 
-        try:
-            reply, history = chat(history, user_text)
-            print("\nStudyBuddy:", reply, "\n")
+        # Normal conversation
+        else:
+            try:
+                reply, history = chat(history, user_text)
 
-        except Exception as error:
-            print("\nError:", error)
-            print("Please check your Groq API configuration.\n")
+                print("\nStudyBuddy:", reply, "\n")
+
+            except Exception as error:
+                print("\nError:", error)
+                print("Please check your Groq API configuration.\n")
