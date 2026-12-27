@@ -36,4 +36,4 @@ Start Streamlit:
 
 ### Application Screenshot
 
-![Screenshot 2026-12-27 090844](assets/Screenshot 2026-12-27 090844.png)
+![StudyBuddy Application](assets/Screenshot%202026-12-27%20090844.png)
