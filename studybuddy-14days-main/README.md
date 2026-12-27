@@ -12,9 +12,6 @@ To make learning easier, interactive and accessible for students.
 - Large Language Models
 - AI Agents
 
-## Learning Journey
-Day 1 – Introduction to AI Agents
-
 ## Day 7 - Streamlit Application
 
 Built a Streamlit web interface for StudyBuddy.
@@ -39,4 +36,4 @@ Start Streamlit:
 
 ### Application Screenshot
 
-![StudyBuddy v0.1](assets/studybuddy_v0.1.png)
+![Screenshot 2026-12-27 090844](assets/Screenshot 2026-12-27 090844.png)
