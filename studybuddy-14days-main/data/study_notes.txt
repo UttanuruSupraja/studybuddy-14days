@@ -1,0 +1,14 @@
+
+StudyBuddy - Artificial Intelligence Notes
+
+Artificial Intelligence is a branch of computer science that develops intelligent systems.
+
+Machine Learning allows computers to learn patterns from data.
+
+Deep Learning uses neural networks with multiple layers.
+
+Large Language Models understand and generate human language.
+
+Examples include chatbots, translation systems and AI writing assistants.
+
+AI systems can sometimes produce incorrect information called hallucinations.

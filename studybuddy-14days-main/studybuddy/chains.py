@@ -95,3 +95,27 @@ def make_quiz(topic):
             raise ValueError("Invalid correct option index")
 
     return result
+# Day 08 - Summarisation Chain
+summarise_prompt = ChatPromptTemplate.from_template(
+    """
+    You are StudyBuddy, an AI study assistant.
+
+    Summarise the following study material
+    for a beginner in simple English.
+
+    Include:
+    1. Main topic
+    2. Important points
+    3. Key concepts
+    4. Short conclusion
+
+    Study Material:
+    {text}
+    """
+)
+
+summarise_chain = (
+    summarise_prompt
+    | get_llm()
+    | StrOutputParser()
+)
