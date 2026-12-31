@@ -1,7 +1,9 @@
 
+
 import streamlit as st
 
 from studybuddy.chat import chat, trim_history
+from studybuddy.rag import rag_chain
 from studybuddy.chains import (
     study_chain,
     make_flashcards,
@@ -18,7 +20,7 @@ st.set_page_config(
 )
 
 st.title("📚 StudyBuddy")
-st.caption("Your AI-powered personal study assistant")
+st.caption("Your AI-powered personal study assistant | v0.2")
 
 
 # Initialize session state
@@ -33,6 +35,15 @@ if "show_flashcards" not in st.session_state:
 
 if "show_summary" not in st.session_state:
     st.session_state.show_summary = False
+
+if "show_rag_answer" not in st.session_state:
+    st.session_state.show_rag_answer = False
+
+if "rag_answer" not in st.session_state:
+    st.session_state.rag_answer = None
+
+if "rag_sources" not in st.session_state:
+    st.session_state.rag_sources = []
 
 
 # Sidebar
@@ -150,18 +161,108 @@ if st.session_state.show_flashcards:
             st.markdown(f"**Answer:** {card.answer}")
 
 
-# Chat section
+# ==========================================
+# ASK MY NOTES - DAY 11 FEATURE
+# ==========================================
+
+st.divider()
+st.header("📚 Ask my notes")
+
+st.write(
+    "Ask questions from your uploaded study materials. "
+    "StudyBuddy will search your notes and provide an answer with sources."
+)
+
+with st.form("ask_notes_form"):
+
+    notes_question = st.text_input(
+        "Enter your question",
+        placeholder="What is Artificial Intelligence?"
+    )
+
+    ask_button = st.form_submit_button(
+        "🔍 Get Answer",
+        use_container_width=True
+    )
+
+    if ask_button:
+
+        if notes_question.strip():
+
+            try:
+                with st.spinner("Searching your notes..."):
+
+                    result = rag_chain.invoke({
+                        "question": notes_question
+                    })
+
+                st.session_state.rag_answer = result["answer"]
+                st.session_state.rag_sources = result["sources"]
+                st.session_state.show_rag_answer = True
+
+            except Exception as e:
+
+                st.session_state.show_rag_answer = False
+                st.error(f"RAG error: {e}")
+
+        else:
+
+            st.warning("Please enter a question.")
+
+
+# Display RAG answer
+if st.session_state.show_rag_answer:
+
+    st.subheader("💡 StudyBuddy's Answer")
+
+    st.write(st.session_state.rag_answer)
+
+    with st.expander("📖 View Sources and Page Numbers"):
+
+        if st.session_state.rag_sources:
+
+            for index, source in enumerate(
+                st.session_state.rag_sources,
+                start=1
+            ):
+
+                st.markdown(f"**Source {index}**")
+
+                st.write(
+                    f"File: {source['source']}"
+                )
+
+                st.write(
+                    f"Page: {source['page']}"
+                )
+
+                st.caption(source["content"])
+
+                st.divider()
+
+        else:
+
+            st.info("No source documents were retrieved.")
+
+
+# ==========================================
+# CHAT WITH STUDYBUDDY
+# ==========================================
+
 st.divider()
 st.subheader("💬 Chat with StudyBuddy")
 
 
 # Display conversation
 for message in st.session_state.chat_history:
+
     if message.type == "human":
+
         with st.chat_message("user"):
             st.write(message.content)
 
     elif message.type == "ai":
+
         with st.chat_message("assistant"):
             st.write(message.content)
 
@@ -172,12 +273,16 @@ user_input = st.chat_input(
 )
 
 if user_input:
+
     with st.chat_message("user"):
         st.write(user_input)
 
     try:
+
         with st.chat_message("assistant"):
+
             with st.spinner("StudyBuddy is thinking..."):
+
                 response, updated_history = chat(
                     st.session_state.chat_history,
                     user_input
@@ -190,4 +295,5 @@ if user_input:
                 st.write(response)
 
     except Exception as e:
+
         st.error(f"Chat error: {e}")
