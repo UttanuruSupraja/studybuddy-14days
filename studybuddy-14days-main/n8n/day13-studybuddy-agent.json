@@ -1,0 +1,161 @@
+{
+  "name": "My workflow 2",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "03186329-09ec-44ea-923a-4ebc8dcb3632",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "80fcdc82-634a-4b0b-80cc-6786c9350b8b"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are StudyBuddy, a friendly and helpful AI study assistant.\n\nYour responsibilities:\n- Help students understand difficult topics in simple English.\n- Give short, clear and accurate answers.\n- Use Wikipedia when factual information needs to be searched.\n- Use Calculator when mathematical calculations are required.\n- Remember the student's previous conversation using memory.\n- Be friendly, patient and encouraging.\n- Avoid unnecessary long explanations.\n- End every response with a small check-your-understanding question."
+        }
+      },
+      "id": "5dd7584d-abff-426a-bf3e-c294d503d47a",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {}
+      },
+      "id": "ccd58afb-d6a4-4ec1-af27-e33977431c4e",
+      "name": "Groq Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        96,
+        208
+      ],
+      "credentials": {
+        "groqApi": {
+          "id": "ThmOeRLcLzZGndLW",
+          "name": "Groq account 2"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "b12a2ff5-dcbd-4abf-982f-a3bf83cc3820",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        240,
+        208
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "e7ea785e-f7eb-41aa-8f8c-a645d810a084",
+      "name": "Calculator",
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        384,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('url', 'Full URL of the web page or API endpoint to fetch') }}",
+        "options": {}
+      },
+      "id": "fe40fbda-3f8e-4466-a7bc-f632061bcac2",
+      "name": "http_request",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        480,
+        304
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "http_request": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "9d5d748b-1701-48dc-a1f0-2af1cac932e4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d3560b49692fa581f5fcea64509c5287588b01563d0cceb95c139065c984af2c"
+  },
+  "nodeGroups": [],
+  "id": "rZazeJ7InzyXrMCK",
+  "tags": []
+}
